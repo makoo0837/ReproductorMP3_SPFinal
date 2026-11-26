@@ -1,0 +1,88 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Reproductor MP3";
+}
+
+<div class="reproductor mx-auto text-center">
+    <h1 class="h3 mb-1">Reproductor MP3</h1>
+    <p id="conexion" class="small text-muted mb-4">Conectando con el ESP32…</p>
+
+    <div class="disco mx-auto mb-3" id="disco"></div>
+
+    <h2 class="h5 mb-0" id="nombre">—</h2>
+    <p class="text-muted small mb-4">
+        <span id="estado">—</span> · Pista <span id="pista">–</span> de <span id="total">–</span>
+    </p>
+
+    <div class="d-flex justify-content-center gap-2 mb-4">
+        <button class="btn btn-outline-dark ctl" data-accion="anterior" title="Anterior">⏮</button>
+        <button class="btn btn-dark ctl ctl-grande" id="btnPlayPausa" data-accion="play" title="Play">▶</button>
+        <button class="btn btn-outline-dark ctl" data-accion="stop" title="Stop">⏹</button>
+        <button class="btn btn-outline-dark ctl" data-accion="siguiente" title="Siguiente">⏭</button>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-center gap-3">
+        <button class="btn btn-outline-secondary ctl" data-accion="bajar-volumen" title="Bajar volumen">−</button>
+        <div class="volumen">
+            <div class="progress" role="progressbar" aria-label="Volumen">
+                <div class="progress-bar bg-dark" id="barraVolumen" style="width: 0%"></div>
+            </div>
+            <div class="small text-muted mt-1">Volumen <span id="volumen">–</span></div>
+        </div>
+        <button class="btn btn-outline-secondary ctl" data-accion="subir-volumen" title="Subir volumen">+</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const $ = id => document.getElementById(id);
+        const botones = document.querySelectorAll(".ctl");
+        const textosEstado = { reproduciendo: "Reproduciendo", pausado: "En pausa", detenido: "Detenido" };
+
+        function pintar(e) {
+            $("conexion").textContent = "Conectado";
+            $("conexion").className = "small text-success mb-4";
+            $("nombre").textContent = e.nombre;
+            $("estado").textContent = textosEstado[e.estado] ?? e.estado;
+            $("pista").textContent = e.pista;
+            $("total").textContent = e.total;
+            $("volumen").textContent = `${e.volumen} / ${e.volumenMax}`;
+            $("barraVolumen").style.width = (e.volumen / e.volumenMax * 100) + "%";
+            $("disco").classList.toggle("girando", e.estado === "reproduciendo");
+
+            // El botón central cambia entre Play y Pausa según el estado
+            const btn = $("btnPlayPausa");
+            const sonando = e.estado === "reproduciendo";
+            btn.dataset.accion = sonando ? "pausa" : "play";
+            btn.textContent = sonando ? "⏸" : "▶";
+            btn.title = sonando ? "Pausa" : "Play";
+        }
+
+        function sinConexion(msg) {
+            $("conexion").textContent = msg;
+            $("conexion").className = "small text-danger mb-4";
+            $("disco").classList.remove("girando");
+        }
+
+        async function pedir(url, metodo = "GET") {
+            try {
+                const r = await fetch(url, { method: metodo });
+                const datos = await r.json();
+                if (!r.ok) throw new Error(datos.detail ?? datos.error ?? "Error");
+                pintar(datos);
+            } catch (err) {
+                sinConexion(err.message);
+            }
+        }
+
+        botones.forEach(b => b.addEventListener("click", async () => {
+            botones.forEach(x => x.disabled = true);       // evita mandar comandos encimados
+            await pedir(`/api/reproductor/${b.dataset.accion}`, "POST");
+            botones.forEach(x => x.disabled = false);
+        }));
+
+        pedir("/api/reproductor/estado");
+        setInterval(() => pedir("/api/reproductor/estado"), 3000);  // por si cambia desde el monitor serie o termina la canción
+    </script>
+}

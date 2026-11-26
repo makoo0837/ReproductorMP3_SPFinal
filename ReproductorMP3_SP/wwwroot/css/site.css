@@ -1,0 +1,66 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+/* ---------- Reproductor ---------- */
+.reproductor {
+  max-width: 420px;
+  padding: 2rem 1.5rem;
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
+}
+
+.disco {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #111 0 7px, #fd8a00 8px 52px, transparent 53px),
+    conic-gradient(transparent 0 20deg, rgba(255,255,255,.18) 35deg, transparent 50deg 200deg, rgba(255,255,255,.12) 215deg, transparent 230deg),
+    repeating-radial-gradient(circle, #2a2a2a 0 2px, #333 3px 5px);
+}
+
+.disco.girando {
+  animation: girar 3s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.ctl {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.ctl-grande {
+  width: 64px;
+  height: 64px;
+  font-size: 1.6rem;
+}
+
+.volumen {
+  width: 180px;
+}
